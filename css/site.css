@@ -252,12 +252,12 @@ p{text-wrap:pretty}
 .crumb a:first-child{display:inline-flex;align-items:center;gap:8px}
 .crumb span[aria-hidden]{color:var(--steel)}
 .dt{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px clamp(24px,3vw,48px);margin-top:clamp(20px,3vh,32px);align-items:stretch}
-.dt>button{grid-column:1/9;cursor:zoom-in;border-radius:var(--r-media)}
+.dt>button{grid-column:1/9;align-self:start;cursor:zoom-in;border-radius:var(--r-media)}
 .dt>button .im{box-shadow:var(--shadow)}
 .dt>div{grid-column:9/13;display:flex;flex-direction:column}
 .dt>div>p{font-size:clamp(17px,1.25vw,19px);line-height:1.52}
 .spec{margin-top:20px}
-.spec div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding-block:11px;border-top:1px solid var(--stroke);font-size:16px;line-height:1.4}
+.spec div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding-block:11px;border-top:1px solid var(--stroke);font-size:16px;line-height:1.4}
 .spec div:last-child{border-bottom:1px solid var(--stroke)}
 .spec dt{color:var(--muted-text)}.spec dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .dt .btn{margin-top:20px;align-self:stretch}
