@@ -15,4 +15,5 @@ Demo prezentacija redizajna sajta. Ovo je privatni koncept, nije zvaničan sajt 
 - `js/data.js`: tekstovi, projekti, usluge, pitanja
 - `js/app.js`: navigacija, galerija, animacije, forma
 - `js/art.js`: crteži na strani Usluge
+- `js/lenis.min.js`: biblioteka za glatko skrolovanje (Lenis, MIT licenca)
 - `assets/`: slike i font

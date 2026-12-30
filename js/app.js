@@ -9,6 +9,13 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const m2 = n => n.toFixed(2).replace('.', ',') + ' m²';
 const EASE = 'cubic-bezier(.22,1,.36,1)';
 
+/* ---------- glatko skrolovanje (točkić, tastatura i skokovi na sekcije; dodir ostaje prirodan) ---------- */
+const lenis = window.Lenis && !still() ? new Lenis({ autoRaf: true, lerp: .085, wheelMultiplier: .95, smoothKeyboard: true, respectReducedMotion: false,
+  prevent: n => (n.tagName === 'TEXTAREA' && n.scrollHeight > n.clientHeight + 1) || n.id === 'menu' || n.tagName === 'DIALOG' }) : null;
+const glide = (y, smooth = true) => { if (!lenis) return scrollTo({ top: y, behavior: smooth && !still() ? 'smooth' : 'instant' });
+  lenis.resize(); const far = Math.abs(y - scrollY);
+  lenis.scrollTo(y, smooth ? { duration: clamp(.7 + far / 4000, .8, 1.7), easing: t => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2, force: true } : { immediate: true, force: true }); };
+
 /* ---------- ImageAsset ---------- */
 const img = (n, sizes, attr = '') => { const a = ASSETS[n];
   return `<span class="im" data-name="${n}"><img src="assets/img/${n}.webp" srcset="assets/img/${n}-640.webp 640w, assets/img/${n}.webp ${a.w}w" sizes="${sizes}" width="${a.w}" height="${a.h}" alt="${a.alt}" decoding="async" ${attr}></span>`; };
@@ -86,7 +93,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 function goAnchor(name, smooth = true) {
   const el = name === 'kontakt' ? $('#contact') : $('#about'), h = $('h2', el);
   const y = el.getBoundingClientRect().top + scrollY - (name === 'kontakt' ? 40 : 110);
-  scrollTo({ top: y, behavior: smooth && !still() ? 'smooth' : 'instant' });
+  glide(y, smooth);
   h.focus({ preventScroll: true });
 }
 
@@ -108,7 +115,7 @@ function render(first) {
     on && !a.classList.contains('word') ? a.setAttribute('aria-current', p ? 'true' : 'page') : a.removeAttribute('aria-current'); });
   $('#f-vrsta').dataset.auto && setType('');
   const y = (back || flight?.back) ? scrolls[next] || 0 : 0;
-  scrollTo({ top: y, behavior: 'instant' });
+  glide(y, false);
   if (isHome) { layoutLine(); drawCar(); }
   tick();
   if (anchor) { const a = anchor; anchor = null; requestAnimationFrame(() => goAnchor(a, !first)); }
@@ -149,7 +156,7 @@ document.addEventListener('click', e => {
     if (t === 'sadrzaj') { e.preventDefault(); $('#sadrzaj').focus(); return; }
     if (t === 'kontakt') { e.preventDefault(); closeMenu(); if (a.dataset.type) setType(a.dataset.type, 1); goAnchor(t); return; }
     if (t === 'o-nama') { e.preventDefault(); closeMenu(); if (route === 'pocetna') goAnchor(t); else { anchor = t; clicked = true; location.hash = 'pocetna'; } return; }
-    if (t === route) { e.preventDefault(); closeMenu(); scrollTo({ top: 0, behavior: still() ? 'instant' : 'smooth' }); return; }
+    if (t === route) { e.preventDefault(); closeMenu(); glide(0); return; }
     if ('flip' in a.dataset) takeOff($('.im', a)); if ('back' in a.dataset) takeOff($('#cover .im'), true);
     if ('back' in a.dataset && !flight) flight = { back: true, r: null };
     if (flight && !flight.r) { flight = null; clicked = false; } else clicked = !flight?.back;
@@ -257,12 +264,12 @@ const lb = $('#lb'); let set = [], at = 0, opener = null;
 function openLb(n) { opener = document.activeElement; const p = PROJECTS.find(p => p.images.includes(n));
   set = p ? (find(route) === p ? p.images : [n]) : EXTRAS.map(x => x.img); at = set.indexOf(n);
   $('#lb-t').textContent = p ? p.name : 'Prikaz iz portfolija'; $('#lb-n').textContent = p ? 'Arhitektonska vizualizacija, vizuelno unapređen render' : EXTRA_NOTE;
-  $('#lb-c').hidden = set.length < 2; showLb(); lb.showModal(); root.style.overflow = 'hidden'; }
+  $('#lb-c').hidden = set.length < 2; showLb(); lb.showModal(); root.style.overflow = 'hidden'; lenis?.stop(); }
 function showLb() { const n = set[at], a = ASSETS[n]; $('#lb-f').innerHTML = `<img src="assets/img/${n}.webp" width="${a.w}" height="${a.h}" alt="${a.alt}" draggable="false">`; $('#lb-i').textContent = `${at + 1} / ${set.length}`; }
 const stepLb = d => { if (set.length < 2) return; at = mod(at + d, set.length); showLb(); };
 $('#lb-x').onclick = () => lb.close(); $('#lb-p').onclick = () => stepLb(-1); $('#lb-s').onclick = () => stepLb(1);
 lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight') stepLb(1); if (e.key === 'ArrowLeft') stepLb(-1); });
-lb.addEventListener('close', () => { root.style.overflow = ''; opener?.isConnected && opener.focus({ preventScroll: true }); });
+lb.addEventListener('close', () => { root.style.overflow = ''; lenis?.start(); opener?.isConnected && opener.focus({ preventScroll: true }); });
 { let x = null; const f = $('#lb-f'); f.addEventListener('pointerdown', e => { x = e.clientX; });
   f.addEventListener('pointerup', e => { if (x == null) return; const d = e.clientX - x; x = null; if (Math.abs(d) > 44) stepLb(d < 0 ? 1 : -1); else if (e.target === f) lb.close(); }); }
 

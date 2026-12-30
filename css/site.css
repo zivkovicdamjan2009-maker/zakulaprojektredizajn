@@ -176,7 +176,7 @@ p{text-wrap:pretty}
 .steps{--rise:88px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:calc(var(--rise)*-1.05)}
 .step{position:relative;display:flex;flex-direction:column;background:linear-gradient(#fff,#FBFCFC);padding:44px clamp(16px,2vw,28px) 28px;margin-top:calc((3 - var(--i))*var(--rise))}
 .step+.step{box-shadow:inset 1px 0 var(--stroke)}
-.dot{position:absolute;z-index:3;top:-20px;left:clamp(16px,2vw,28px);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--stroke);background:var(--surface);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--muted-text);transition:background-color 380ms,border-color 380ms,color 380ms}
+.dot{position:absolute;z-index:3;top:-20px;left:clamp(16px,2vw,28px);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--stroke);background:var(--surface);font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--muted-text);transition:background-color 380ms,border-color 380ms,color 380ms}
 .step.act .dot{background:var(--accent);border-color:var(--accent);color:#fff}
 .step p{margin-top:8px;font-size:16px;line-height:1.55;color:var(--muted-text)}
 .step svg{width:100%;height:auto;margin-top:auto;padding-top:28px;overflow:visible}
